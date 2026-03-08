@@ -1,0 +1,21 @@
+[project]
+name = "opendata-plateau"
+version = "0.1.0"
+description = "PLATEAU オープンデータを Python で扱うプロジェクト"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "requests",
+    "geopandas",
+    "shapely",
+    "matplotlib",
+    "folium",
+]
+
+[dependency-groups]
+dev = [
+    "pytest",
+    "ruff",
+    "ipython",
+    "jupyter",
+]
