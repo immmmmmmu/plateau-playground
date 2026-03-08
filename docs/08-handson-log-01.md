@@ -185,6 +185,61 @@ data/35215_shunan-shi_city_2024_border.geojson     - 市境界（1件、MultiPol
 - 半数以上の建物が最寄り避難施設まで1km超
 - リスクカテゴリ: 低リスク≈550棟, 遠いのみ≈850棟, 浸水のみ≈60棟, 高リスク≈30棟
 
+### 9. pydeck 3Dビュー
+
+`view3d_shunan.py` で建物の3D表示:
+
+- **pydeck**: deck.gl のPythonラッパー。`GeoJsonLayer` の `extruded=True` で建物押し出し
+- **base map**: `map_provider="carto"`, `map_style="dark"` で無料タイル使用（Mapboxはキー不要のcartoに変更）
+- **色分け**: `height_to_color()` 関数で高さに応じたグラデーション
+- **操作**: 右ドラッグで回転、スクロールでズーム、ホバーで属性表示
+
+**出力:** `output/shunan_3d.html`
+
+### 10. フル3Dビュー（5レイヤー重ね）
+
+`view3d_full_shunan.py` で複数データ種別を重畳表示:
+
+**API経由で追加取得したデータ:**
+- 土地利用 (`luse`): 21,201区画。19種の用途コード（201=田, 222=住宅用地 等）で色分け
+- 植生 (`veg`): 434件。`ColumnLayer` で緑の柱として表示（高さ×5倍）
+- 都市設備 (`frn`): 423件。`ScatterplotLayer` で黄色い点として表示
+
+**レイヤー構成:**
+1. 地面 = 土地利用（GeoJsonLayer, extruded=False）
+2. 建物3D = 用途色分け（GeoJsonLayer, extruded=True）
+3. 植生 = 緑の柱（ColumnLayer）
+4. 都市設備 = 黄色い点（ScatterplotLayer）
+5. 洪水 = 半透明3D（GeoJsonLayer, 浸水深で高さ変化）
+
+**出力:** `output/shunan_3d_full.html`
+
+### 11. TouchDesigner エクスポート
+
+`export_td_shunan.py` で全データをTD用フォーマットに変換:
+
+**座標変換:**
+- EPSG:4326（経緯度）→ EPSG:2445（JGD2011 平面直角第3系、山口県）
+- データ中心を原点(0,0,0)にオフセット → ローカルメートル座標
+- OBJ座標: X=東西, Y=高さ, Z=南北
+
+**出力ファイル:**
+| ファイル | 形式 | 内容 | TD読み込み |
+|---------|------|------|-----------|
+| buildings.obj | OBJ | 建物押し出しメッシュ 1,479棟 (1.1MB) | File In SOP |
+| landuse.obj | OBJ | 土地利用フラットメッシュ 21,201区画 (21.5MB) | File In SOP |
+| flood.obj | OBJ | 洪水区域メッシュ 4,348区域 | File In SOP |
+| shelters.csv | CSV | 避難施設 185件 (P(0),P(1),P(2)) | Table DAT → DAT to SOP |
+| vegetation.csv | CSV | 植生 434件 | Table DAT → DAT to SOP |
+| furniture.csv | CSV | 都市設備 423件 | Table DAT → DAT to SOP |
+| stations.csv | CSV | 駅 10件 | Table DAT → DAT to SOP |
+| *_attr.csv | CSV | 属性データ | Table DAT → Script参照 |
+
+**TD側の読み込み手順:**
+1. File In SOP → OBJファイル指定 → 3Dメッシュ表示
+2. Table DAT → CSVファイル指定 → DAT to SOP（Point Type）→ Instancer/Particle で可視化
+3. 属性CSVは CHOP Execute や Script DAT で参照
+
 ## ハマったポイント（追加）
 
 5. **CityGMLの洪水データ**: 建物（`bldg:Building`）と構造が異なり `wtr:WaterBody` を使う。属性も `uro:RiverFloodingRiskAttribute` と独自
@@ -196,6 +251,9 @@ data/35215_shunan-shi_city_2024_border.geojson     - 市境界（1件、MultiPol
 - [ ] 全70メッシュに拡大して周南市全体を地図化
 - [x] 洪水浸水想定区域と建物の重ね合わせ（防災分析）
 - [x] CKANデータセットとの組み合わせ（避難施設・緊急輸送道路）
+- [x] pydeck 3Dビュー（建物＋洪水＋土地利用＋植生＋都市設備）
+- [x] TouchDesigner用エクスポート（OBJ＋CSV、ローカルメートル座標）
 - [ ] データのモジュール化（共通関数をライブラリに切り出し）
 - [ ] 津波・高潮・土砂災害データとの統合分析
 - [ ] 全域分析による避難施設カバレッジの評価
+- [ ] TouchDesignerでリアルタイム可視化の作り込み

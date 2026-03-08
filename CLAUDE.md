@@ -34,8 +34,15 @@ uv run jupyter notebook            # Jupyter起動
 - `analyze_shunan.py` — CityGMLダウンロード→XMLパース→GeoDataFrame変換→統計分析→可視化のパイプライン
 - `docs/` — PLATEAU学習資料（API仕様、ライブラリ比較、メッシュコード解説など）
 - `map_shunan.py` — foliumによるインタラクティブ地図生成
+- `flood_shunan.py` — 洪水浸水想定区域の分析（8河川L2データ）
+- `disaster_shunan.py` — 防災アクセシビリティ分析（避難施設×洪水×建物）
+- `view3d_shunan.py` — pydeck 3Dビュー（建物＋洪水）
+- `view3d_full_shunan.py` — フル3Dビュー（建物＋土地利用＋植生＋都市設備＋洪水）
+- `export_td_shunan.py` — TouchDesigner用エクスポート（OBJ＋CSV、EPSG:2445ローカルメートル座標）
 - `docs/` — PLATEAU学習資料（API仕様、ライブラリ比較、メッシュコード解説、ハンズオンログなど）
 - `output/` — 分析結果（GeoJSON, PNG, HTML）の出力先
+- `output/touchdesigner/` — TouchDesigner用データ（OBJ, CSV）
+- `data/` — CKANからダウンロードしたGeoJSON（gitignored）
 
 ## PLATEAU API
 

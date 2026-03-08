@@ -11,6 +11,8 @@ dependencies = [
     "matplotlib",
     "folium",
     "lxml>=6.0.2",
+    "pydeck>=0.9.1",
+    "trimesh>=4.11.3",
 ]
 
 [dependency-groups]
