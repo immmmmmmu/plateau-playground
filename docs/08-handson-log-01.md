@@ -138,8 +138,64 @@ ID属性（uro:BuildingIDAttribute）:
 3. **matplotlib日本語文字化け**: `plt.rcParams["font.family"] = "Hiragino Sans"` で解決（macOS）
 4. **REST APIレスポンス形式**: ドキュメントの予測と実際が異なる。`{"datasets": [...]}` や `{"cities": [...]}` のラッパーキーがある
 
+### 7. 洪水浸水想定区域分析
+
+`flood_shunan.py` で8河川のL2（想定最大規模）洪水データをパース:
+
+**洪水CityGMLの構造:**
+- 要素: `wtr:WaterBody`（建物の`bldg:Building`とは異なる）
+- 属性: `uro:RiverFloodingRiskAttribute` 内に `rank`（浸水深ランク）
+- ランク仕様: 1=0.5m未満, 2=0.5-3m, 3=3-5m, 4=5-10m, 5=10-20m, 6=20m超
+- `description`: 1=計画規模, 2=想定最大規模
+- ファイルパスで河川名と規模を判別: `fld/pref/{河川名}/{メッシュ}_fld_6697_l{規模}_op.gml`
+
+**8河川（周南市）:**
+錦川, 渋川, 島地川, 西光寺川, 島田川, 末武川, 富田川, 夜市川
+
+**分析結果（10メッシュ分）:**
+- 浸水区域内の建物: 25棟/1,479棟（1.7%）
+- ランク1（0.5m未満）15棟、ランク2・3が各5棟
+
+### 8. 防災アクセシビリティ分析
+
+`disaster_shunan.py` でCKAN関連データセットと組み合わせた複合分析:
+
+**CKANの関連データセット（GeoJSON）:**
+```
+data/35215_shunan-shi_city_2024_shelter.geojson    - 避難施設（185件、Point）
+data/35215_shunan-shi_city_2024_park.geojson       - 公園（104件、Point）
+data/35215_shunan-shi_city_2024_landmark.geojson   - ランドマーク（169件、Point）
+data/35215_shunan-shi_city_2024_station.geojson    - 駅（10件、Point）
+data/35215_shunan-shi_city_2024_railway.geojson    - 鉄道（28件、LineString）
+data/35215_shunan-shi_city_2024_emergency_route.geojson - 緊急輸送道路（47件、LineString）
+data/35215_shunan-shi_city_2024_border.geojson     - 市境界（1件、MultiPolygon）
+```
+
+ダウンロード元: https://www.geospatial.jp/ckan/dataset/plateau-35215-shunan-shi-2024
+
+**避難施設の属性:** 名称, 住所, 収容人数, 対象とする災害の分類, 施設の種類, 高さ
+
+**分析手法:**
+- `shapely.ops.nearest_points` で各建物から最寄り洪水対応避難施設までの距離を計算
+- EPSG:2445（JGD2011 平面直角第3系=山口県）に投影してメートル単位で距離計算
+- `gpd.sjoin` で避難施設自体が浸水区域内にあるか判定
+
+**分析結果:**
+- 避難距離の分布が二峰性（300m付近と1,000〜1,500m付近にピーク）
+- 半数以上の建物が最寄り避難施設まで1km超
+- リスクカテゴリ: 低リスク≈550棟, 遠いのみ≈850棟, 浸水のみ≈60棟, 高リスク≈30棟
+
+## ハマったポイント（追加）
+
+5. **CityGMLの洪水データ**: 建物（`bldg:Building`）と構造が異なり `wtr:WaterBody` を使う。属性も `uro:RiverFloodingRiskAttribute` と独自
+6. **座標系変換**: 距離計算にはEPSG:4326（経緯度）からEPSG:2445（平面直角）への変換が必要
+7. **CKANデータ**: CityGML APIには含まれないGeoJSON（避難施設等）はCKANから別途ダウンロード
+
 ## 次にやりたいこと
 
 - [ ] 全70メッシュに拡大して周南市全体を地図化
-- [ ] 洪水浸水想定区域と建物の重ね合わせ（防災分析）
+- [x] 洪水浸水想定区域と建物の重ね合わせ（防災分析）
+- [x] CKANデータセットとの組み合わせ（避難施設・緊急輸送道路）
 - [ ] データのモジュール化（共通関数をライブラリに切り出し）
+- [ ] 津波・高潮・土砂災害データとの統合分析
+- [ ] 全域分析による避難施設カバレッジの評価
