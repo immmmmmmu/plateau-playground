@@ -33,7 +33,9 @@ uv run jupyter notebook            # Jupyter起動
 - `explore_shunan.py` — 周南市データのステップバイステップ探索
 - `analyze_shunan.py` — CityGMLダウンロード→XMLパース→GeoDataFrame変換→統計分析→可視化のパイプライン
 - `docs/` — PLATEAU学習資料（API仕様、ライブラリ比較、メッシュコード解説など）
-- `output/` — 分析結果（GeoJSON, PNG）の出力先
+- `map_shunan.py` — foliumによるインタラクティブ地図生成
+- `docs/` — PLATEAU学習資料（API仕様、ライブラリ比較、メッシュコード解説、ハンズオンログなど）
+- `output/` — 分析結果（GeoJSON, PNG, HTML）の出力先
 
 ## PLATEAU API
 
@@ -50,3 +52,8 @@ uv run jupyter notebook            # Jupyter起動
 - メッシュコード: 1次(4桁)→2次(6桁)→3次(8桁)。周南市は1次メッシュ `5131`、中心部は2次メッシュ `513106`
 - XML名前空間: `bldg`=建物, `uro`=都市オブジェクト拡張（BuildingDetailAttribute等）, `gml`=ジオメトリ
 - matplotlib日本語表示: `plt.rcParams["font.family"] = "Hiragino Sans"`（macOS）
+
+## Workflow
+
+- セッションのやり取りで得た知見・手順は `docs/` に資料として保存する（毎セッション）
+- git commit & push はこまめに行う
