@@ -10,6 +10,7 @@ dependencies = [
     "shapely",
     "matplotlib",
     "folium",
+    "lxml>=6.0.2",
 ]
 
 [dependency-groups]

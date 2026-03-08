@@ -77,9 +77,9 @@ def step3_citygml():
     print("Step 3: CityGMLファイルを検索")
     print("=" * 60)
 
-    # 周南市の中心付近のメッシュコード（2次メッシュ）
-    # 周南市は経度131.8度、緯度34.05度付近
-    mesh_code = "513140"  # 周南市付近の2次メッシュ
+    # 周南市は1次メッシュ 5131 に含まれる（緯度34.05度、経度131.8度付近）
+    # 2次メッシュ 513106 が中心部、1次メッシュ 5131 で全域カバー
+    mesh_code = "5131"
 
     url = f"{BASE_URL}/datacatalog/citygml/m:{mesh_code}"
     response = requests.get(url, params={"types": "bldg"})
